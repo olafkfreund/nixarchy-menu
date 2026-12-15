@@ -10,7 +10,7 @@
     # never nixarchy (that would be circular, since nixarchy takes this repo
     # as an input).
     omarchy = {
-      url = "github:basecamp/omarchy/v4.0.4";
+      url = "github:basecamp/omarchy/v4.6.1";
       flake = false;
     };
   };
@@ -297,6 +297,7 @@
                          tests/palette_shortcut_check.py \
                          tests/palette_dictation_check.py \
                          tests/catalog_check.py \
+                         tests/translation_check.py \
                          tests/applications_check.py \
                          tests/voice_session_check.py \
                          tests/matching_session_check.py \

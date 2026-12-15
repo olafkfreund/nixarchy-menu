@@ -16,6 +16,12 @@ Item {
   readonly property string userMenuPath: Quickshell.env("HOME") + "/.config/omarchy/extensions/omarchy-menu.jsonc"
 
   property var defaultMenuItems: []
+  // The stock menu's translation (Omarchy Menu.qml): the language file picks
+  // default/i18n/<code>/menu.json, applied to the default rows before the
+  // user's rows merge on top, so the user's own rows are never translated.
+  property string language: "en"
+  property var menuCatalog: ({})
+  readonly property string languagePath: Quickshell.env("OMARCHY_LANGUAGE_FILE") || ((Quickshell.env("XDG_CONFIG_HOME") || (Quickshell.env("HOME") + "/.config")) + "/omarchy/language")
   property var userMenuItems: []
   property var items: ({})
   property var itemOrder: []
@@ -65,8 +71,29 @@ Item {
   // ---------------------------------------------------------------- model
   function item(id) { return root.items[id] || null }
 
-  function rebuildItemsFromSources() {
-    var merged = MenuModel.mergeMenuSources(root.defaultMenuItems, root.userMenuItems)
+  function parseCatalog(raw) {
+    try {
+      var parsed = JSON.parse(raw || "{}")
+      return (parsed && typeof parsed === "object" && !Array.isArray(parsed)) ? parsed : ({})
+    } catch (e) {
+      return ({})
+    }
+  }
+
+  function setLanguage(raw) {
+    var code = String(raw || "").trim()
+    if (!/^[a-z]{2,3}(-[A-Za-z]{2})?$/.test(code)) code = "en"
+    if (root.language === code) return
+    root.language = code
+    menuCatalogFile.reload()
+  }
+
+  // A catalog-only rebuild passes skipGuards: a new title cannot change any
+  // when/checked answer.
+  function rebuildItemsFromSources(skipGuards) {
+    var translated = MenuModel.applyTranslations(root.defaultMenuItems, root.menuCatalog)
+    var rootCatalog = root.menuCatalog.root
+    var merged = MenuModel.mergeMenuSources(translated, root.userMenuItems, rootCatalog && rootCatalog.label)
     root.providerRevision += 1
     root.providersLoaded = ({})
     root.providerQueue = []
@@ -75,13 +102,15 @@ Item {
     root.pathCache = ({})
     root.rowsLoaded = true
     root.lastEnteredMenu = ""
-    root.evaluateGuards()
+    if (!skipGuards) root.evaluateGuards()
     if (root.host) root.host.requery({ provider: root.provider.id })
   }
 
   function reload() {
     defaultMenuFile.reload()
     userMenuFile.reload()
+    languageFile.reload()
+    menuCatalogFile.reload()
   }
 
   FileView {
@@ -100,6 +129,28 @@ Item {
     printErrors: false
     onLoaded: { root.userMenuItems = MenuModel.parseMenuJsonc(text()); root.rebuildItemsFromSources() }
     onLoadFailed: { root.userMenuItems = []; root.rebuildItemsFromSources() }
+    onFileChanged: reload()
+  }
+
+  // Watched, so picking a language under Setup retitles the menu with no
+  // shell restart.
+  FileView {
+    id: languageFile
+    path: root.languagePath
+    watchChanges: true
+    printErrors: false
+    onLoaded: root.setLanguage(text())
+    onLoadFailed: root.setLanguage("")
+    onFileChanged: reload()
+  }
+
+  FileView {
+    id: menuCatalogFile
+    path: root.omarchyPath + "/default/i18n/" + root.language + "/menu.json"
+    watchChanges: true
+    printErrors: false
+    onLoaded: { root.menuCatalog = root.parseCatalog(text()); root.rebuildItemsFromSources(true) }
+    onLoadFailed: { root.menuCatalog = ({}); root.rebuildItemsFromSources(true) }
     onFileChanged: reload()
   }
 
@@ -288,7 +339,7 @@ Item {
     while (current && current.id !== "root" && guard < 32) { labels.unshift(current.label); current = root.item(current.parent); guard++ }
     var entry = root.item(id)
     hit = { labels: labels, path: labels.join(" › "), relative: ({}),
-            keywords: entry ? (entry.aliases.join(" ") + " " + MenuModel.searchableToken(MenuModel.leafIdFor(id))).trim() : "" }
+            keywords: entry ? (entry.aliases.concat(entry.searchTerms || []).join(" ") + " " + MenuModel.searchableToken(MenuModel.leafIdFor(id))).trim() : "" }
     root.pathCache[id] = hit
     return hit
   }
