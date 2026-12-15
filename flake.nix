@@ -10,7 +10,7 @@
     # never nixarchy (that would be circular, since nixarchy takes this repo
     # as an input).
     omarchy = {
-      url = "github:basecamp/omarchy/v4.0.4";
+      url = "github:basecamp/omarchy/v4.6.1";
       flake = false;
     };
   };
