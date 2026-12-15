@@ -8,7 +8,7 @@ and changes the language file under it, as Setup > Region > Language does:
   b  $XDG_CONFIG_HOME/.../language = de -> the de catalog's labels
   c  the same file = xx (no catalog) -> English
   d  the same file = de again     -> German, with no restart
-  e  in German, "passwordless"    -> finds the row by its English label
+  e  in German, "opacity"         -> finds Window Opacity by its English label
 
 Expected labels come from the Omarchy tree under test (OMARCHY_PATH), never
 from the provider. The user's own rows are laid over every phase: they are
@@ -36,7 +36,8 @@ parser.add_argument("--require", default=os.environ.get("REQUIRE_IDS", ""))
 require = [i for i in parser.parse_args().require.split(",") if i]
 
 USER_ROWS = {"system.shutdown": "My shutdown", "mine": "Mine"}
-SEARCH_ID, SEARCH_QUERY = "setup.security.passwordless-login", "passwordless"
+# The word must be only in the English label, so it is found through searchTerms alone.
+SEARCH_ID, SEARCH_QUERY = "appearance.windows.transparency", "opacity"
 
 
 def strip_jsonc(raw):
@@ -60,6 +61,11 @@ for i, label in english.items():
 for i in require + [SEARCH_ID]:
     assert i in english, f"{i} is not a default row in {OMARCHY}: is this the tree you meant?"
     assert german[i] != english[i], f"{i} reads {english[i]!r} in both languages, so it proves nothing"
+raw_row = menu[SEARCH_ID]
+aliases = raw_row.get("aliases") or []
+elsewhere = " ".join([SEARCH_ID, german[SEARCH_ID]] + ([aliases] if isinstance(aliases, str) else aliases)).lower()
+assert SEARCH_QUERY in english[SEARCH_ID].lower() and SEARCH_QUERY not in elsewhere, \
+    f"{SEARCH_QUERY!r} must be in {SEARCH_ID}'s English label and nowhere else the provider searches"
 for table in (english, german):
     table.update(USER_ROWS)
 expect = {"a": english, "b": german, "c": english, "d": german}
