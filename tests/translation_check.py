@@ -83,7 +83,10 @@ with tempfile.TemporaryDirectory(prefix="nixarchy-menu-translation-") as temp:
     (config / "omarchy/extensions/omarchy-menu.jsonc").write_text(
         json.dumps({"system.shutdown": {"label": "My shutdown"},
                     "mine": {"label": "Mine", "action": "never-run"}}), encoding="utf-8")
-    language = config / "omarchy/language"
+    # Not $HOME/.config: only a provider that reads XDG_CONFIG_HOME finds it.
+    xdg_config = work / "xdg-config"
+    (xdg_config / "omarchy").mkdir(parents=True)
+    language = xdg_config / "omarchy/language"
 
     (work / "shell.qml").write_text("""import QtQuick
 import Quickshell
@@ -101,6 +104,8 @@ ShellRoot {
       var got = row ? row.label : "<missing>"
       if (got !== want[id]) out.push(id + ": " + JSON.stringify(got) + " != " + JSON.stringify(want[id]))
     }
+    for (var have in menu.items)
+      if (!(have in want)) out.push(have + ": unexpected row")
     return out
   }
   function search() {
@@ -139,6 +144,7 @@ ShellRoot {
                       ("XDG_STATE_HOME", ".local/state"), ("XDG_CACHE_HOME", ".cache")):
         (home / sub).mkdir(parents=True, exist_ok=True)
         env[name] = str(home / sub)
+    env["XDG_CONFIG_HOME"] = str(xdg_config)
     runtime = work / "runtime"
     runtime.mkdir(mode=0o700)
     env.update(HOME=str(home), XDG_RUNTIME_DIR=str(runtime), OMARCHY_PATH=OMARCHY, LC_ALL="C.UTF-8",
@@ -149,7 +155,8 @@ ShellRoot {
     next_language = {"a": "de", "b": "xx", "c": "de"}
     proc = subprocess.Popen(["quickshell", "-p", str(work / "shell.qml")], env=env,
                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
-    watchdog = threading.Timer(120, proc.kill)
+    killed = threading.Event()
+    watchdog = threading.Timer(120, lambda: (killed.set(), proc.kill()))
     watchdog.start()
     assert proc.stdout is not None
     lines = []
@@ -158,12 +165,16 @@ ShellRoot {
         ready = re.search(r"\bREADY ([a-d])\b", line)
         if ready and ready.group(1) in next_language:
             language.write_text(next_language[ready.group(1)] + "\n", encoding="utf-8")
-    proc.wait()
+    status = proc.wait()
     watchdog.cancel()
     output = "".join(lines)
 
 failures = [line for line in output.splitlines() if re.search(r"\bFAIL [a-e]\b", line)]
 missing = [p for p in "abcde" if not re.search(rf"\bPASS {p}\b", output)]
+if killed.is_set():
+    failures.append("quickshell was killed after 120 s")
+elif status != 0:
+    failures.append(f"quickshell exited {status}")
 if failures or missing:
     print(output[-4000:])
     raise SystemExit(f"translation check failed: {failures or 'no PASS for ' + ', '.join(missing)}")
