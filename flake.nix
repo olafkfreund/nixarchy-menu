@@ -297,6 +297,7 @@
                          tests/palette_shortcut_check.py \
                          tests/palette_dictation_check.py \
                          tests/catalog_check.py \
+                         tests/translation_check.py \
                          tests/applications_check.py \
                          tests/voice_session_check.py \
                          tests/matching_session_check.py \
