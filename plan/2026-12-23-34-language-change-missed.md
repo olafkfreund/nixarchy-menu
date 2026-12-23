@@ -51,4 +51,10 @@ None yet.
 
 ## Evidence
 
+- 1: ac6433c
+- 1: `nix build .#checks.x86_64-linux.quickshell` → rc 0
+- 1 red: `translation_check.py`, 820 runs before the change → 18 failures
+- O1: `translation_check.py` → before: 2 of 820 runs missed the change; after: 0 of 2000. With a 0 to 4 ms gap between emptying and writing the file: 3 of 240 before, 0 of 240 after
+- O2: the same runs → 16 cleanup errors before, 0 after
+
 ## Review triage
