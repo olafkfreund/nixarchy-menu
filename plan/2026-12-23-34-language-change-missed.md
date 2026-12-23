@@ -1,5 +1,5 @@
 ---
-status: draft
+status: approved
 issue: 34
 tiers:
   1: "light — a few lines in two files, with an existing check"
