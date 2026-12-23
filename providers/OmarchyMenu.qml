@@ -141,8 +141,12 @@ Item {
     printErrors: false
     onLoaded: root.setLanguage(text())
     onLoadFailed: root.setLanguage("")
-    onFileChanged: reload()
+    onFileChanged: { reload(); languageSettle.restart() }
   }
+
+  // omarchy-language empties the file, then writes it. A change that lands while
+  // the empty file is being read can be missed, so it is read once more.
+  Timer { id: languageSettle; interval: 250; onTriggered: languageFile.reload() }
 
   FileView {
     id: menuCatalogFile

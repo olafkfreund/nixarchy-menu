@@ -8,7 +8,7 @@ import subprocess
 import tempfile
 
 root = Path(__file__).resolve().parents[1]
-with tempfile.TemporaryDirectory(prefix='nixarchy-menu-matching-session-') as temp:
+with tempfile.TemporaryDirectory(prefix='nixarchy-menu-matching-session-', ignore_cleanup_errors=True) as temp:
     work = Path(temp)
     shutil.copytree(root / 'matching', work / 'matching')
     # The source may be a read-only store path; make the copy writable.

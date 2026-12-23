@@ -8,7 +8,7 @@ import tempfile
 
 root = Path(__file__).resolve().parents[1]
 OMARCHY = os.environ.get("OMARCHY_PATH", "/usr/share/omarchy")
-with tempfile.TemporaryDirectory(prefix='nixarchy-menu-catalog-') as temp:
+with tempfile.TemporaryDirectory(prefix='nixarchy-menu-catalog-', ignore_cleanup_errors=True) as temp:
     work=Path(temp)
     for folder in ['providers','core']:
         shutil.copytree(root/folder,work/folder)

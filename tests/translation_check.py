@@ -70,7 +70,7 @@ for table in (english, german):
     table.update(USER_ROWS)
 expect = {"a": english, "b": german, "c": english, "d": german}
 
-with tempfile.TemporaryDirectory(prefix="nixarchy-menu-translation-") as temp:
+with tempfile.TemporaryDirectory(prefix="nixarchy-menu-translation-", ignore_cleanup_errors=True) as temp:
     work = Path(temp)
     for folder in ["providers", "core"]:
         shutil.copytree(plugin / folder, work / folder)
