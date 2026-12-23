@@ -15,7 +15,7 @@ OMARCHY = os.environ.get("OMARCHY_PATH", "/usr/share/omarchy")
 # the flag the tap starts dictation and the window is destroyed a tick later.
 manifest = json.loads((root/'manifest.json').read_text())
 assert manifest.get('keepLoaded') is True, 'manifest.json must set "keepLoaded": true; tap-to-dictate depends on it'
-with tempfile.TemporaryDirectory(prefix='nixarchy-menu-palette-') as temp:
+with tempfile.TemporaryDirectory(prefix='nixarchy-menu-palette-', ignore_cleanup_errors=True) as temp:
     work = Path(temp)
     project = work/'project'
     shutil.copytree(root, project, ignore=shutil.ignore_patterns('.git', '.claude', '.agents', '.codex', 'tests', '__pycache__'))

@@ -17,7 +17,7 @@ import tempfile
 root = Path(__file__).resolve().parents[1]
 OMARCHY = os.environ.get("OMARCHY_PATH", "/usr/share/omarchy")
 
-with tempfile.TemporaryDirectory(prefix="nixarchy-menu-palette-currency-") as temp:
+with tempfile.TemporaryDirectory(prefix="nixarchy-menu-palette-currency-", ignore_cleanup_errors=True) as temp:
     work = Path(temp)
     project = work / "project"
     shutil.copytree(root, project, ignore=shutil.ignore_patterns(".git", ".claude", ".agents", ".codex", "tests", "__pycache__", "experiments"))

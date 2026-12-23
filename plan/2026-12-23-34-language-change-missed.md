@@ -47,7 +47,9 @@ Revert the commit.
 
 ## Deviations
 
-None yet.
+- Step 1: O2's cleanup error also hit `palette_route_check.py`, in this pull request's own CI, so all
+  22 tests that start quickshell get the same setting. `palette_commands_check.py` read the rows
+  within the 25 ms typing pause after `/tr`; it now waits for the `/` list to go.
 
 ## Evidence
 
@@ -56,5 +58,8 @@ None yet.
 - 1 red: `translation_check.py`, 820 runs before the change → 18 failures
 - O1: `translation_check.py` → before: 2 of 820 runs missed the change; after: 0 of 2000. With a 0 to 4 ms gap between emptying and writing the file: 3 of 240 before, 0 of 240 after
 - O2: the same runs → 16 cleanup errors before, 0 after
+- O2: `nix build` of the whole quickshell check, 8 separate builds, 4 at a time → 8 of 8 passed; before, 2 of 6 failed locally and 1 of 1 in CI
 
 ## Review triage
+
+- codex-diff r1: 0 findings

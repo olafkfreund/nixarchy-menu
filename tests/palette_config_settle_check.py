@@ -63,7 +63,7 @@ MIGRATION_FAILS = '''
 
 
 def run(body, seed):
-    with tempfile.TemporaryDirectory(prefix="nixarchy-menu-config-settle-") as temp:
+    with tempfile.TemporaryDirectory(prefix="nixarchy-menu-config-settle-", ignore_cleanup_errors=True) as temp:
         work = Path(temp)
         project = work / "project"
         shutil.copytree(root, project, ignore=shutil.ignore_patterns(

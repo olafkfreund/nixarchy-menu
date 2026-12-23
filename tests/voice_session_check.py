@@ -8,7 +8,7 @@ import sys
 import tempfile
 
 root = Path(__file__).resolve().parents[1]
-with tempfile.TemporaryDirectory(prefix="nixarchy-menu-session-") as work:
+with tempfile.TemporaryDirectory(prefix="nixarchy-menu-session-", ignore_cleanup_errors=True) as work:
     directory = Path(work)
     runtime = directory / "runtime"
     runtime.mkdir(mode=0o700)

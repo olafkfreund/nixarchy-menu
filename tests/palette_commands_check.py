@@ -25,7 +25,7 @@ import tempfile
 root = Path(__file__).resolve().parents[1]
 OMARCHY = os.environ.get("OMARCHY_PATH", "/usr/share/omarchy")
 
-with tempfile.TemporaryDirectory(prefix="nixarchy-menu-palette-commands-") as temp:
+with tempfile.TemporaryDirectory(prefix="nixarchy-menu-palette-commands-", ignore_cleanup_errors=True) as temp:
     work = Path(temp)
     project = work / "project"
     shutil.copytree(root, project, ignore=shutil.ignore_patterns(".git", ".claude", ".agents", ".codex", "tests", "__pycache__", "experiments"))
@@ -156,8 +156,8 @@ ShellRoot {
    case 71:
      palette.setQuery("/tr")
      test.stage = 8; return
-   case 8:
-     if (palette.pending || !palette.rows.length) return
+   case 8:   // the query starts after a short typing pause, until then the "/" list is still up
+     if (palette.pending || !palette.rows.length || row("Emoji") !== null) return
      test.check(row("Translate") !== null && row("Emoji") === null, "/tr filters the list: " + titles().join(" | "))
      palette.cancel()
      palette.open(JSON.stringify({ query: "trans" }))

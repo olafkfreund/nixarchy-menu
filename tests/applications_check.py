@@ -8,7 +8,7 @@ import tempfile
 
 root = Path(__file__).resolve().parents[1]
 OMARCHY = os.environ.get("OMARCHY_PATH", "/usr/share/omarchy")
-with tempfile.TemporaryDirectory(prefix='nixarchy-menu-apps-') as temp:
+with tempfile.TemporaryDirectory(prefix='nixarchy-menu-apps-', ignore_cleanup_errors=True) as temp:
     work = Path(temp)
     shutil.copytree(root / 'core', work / 'core')
     # The source may be a read-only store path; make the copy writable.
